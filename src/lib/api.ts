@@ -28,21 +28,24 @@ export function clearToken(): void {
   if (typeof window !== 'undefined') window.localStorage.removeItem(TOKEN_KEY);
 }
 
+function authenticatedHeaders(initial?: HeadersInit): Headers {
+  const headers = new Headers(initial);
+  headers.set('Accept', 'application/json');
+  const token = getStoredToken();
+  if (token) headers.set('Authorization', `Bearer ${token}`);
+  return headers;
+}
+
 export async function apiRequest<T>(
   path: string,
   options: RequestInit = {},
   authenticated = true,
 ): Promise<T> {
-  const headers = new Headers(options.headers);
+  const headers = authenticated ? authenticatedHeaders(options.headers) : new Headers(options.headers);
   headers.set('Accept', 'application/json');
 
   if (options.body && !(options.body instanceof FormData)) {
     headers.set('Content-Type', 'application/json');
-  }
-
-  if (authenticated) {
-    const token = getStoredToken();
-    if (token) headers.set('Authorization', `Bearer ${token}`);
   }
 
   let response: Response;
@@ -78,4 +81,42 @@ export async function apiRequest<T>(
   }
 
   return payload.data;
+}
+
+export async function downloadDocument(documentId: number, fallbackName: string): Promise<void> {
+  const response = await fetch(`${API_URL}/documents/${documentId}/download`, {
+    headers: authenticatedHeaders(),
+    cache: 'no-store',
+  });
+
+  if (!response.ok) {
+    throw new ApiError('Unable to download the selected document.', response.status);
+  }
+
+  const blob = await response.blob();
+  const url = window.URL.createObjectURL(blob);
+  const anchor = window.document.createElement('a');
+  anchor.href = url;
+  anchor.download = fallbackName;
+  window.document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  window.URL.revokeObjectURL(url);
+}
+
+export async function downloadProtected(path: string, fallbackName: string): Promise<void> {
+  const response = await fetch(`${API_URL}${path.startsWith('/') ? path : `/${path}`}`, {
+    headers: authenticatedHeaders(),
+    cache: 'no-store',
+  });
+  if (!response.ok) throw new ApiError('Unable to download the selected file.', response.status);
+  const blob = await response.blob();
+  const url = window.URL.createObjectURL(blob);
+  const anchor = window.document.createElement('a');
+  anchor.href = url;
+  anchor.download = fallbackName;
+  window.document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  window.URL.revokeObjectURL(url);
 }

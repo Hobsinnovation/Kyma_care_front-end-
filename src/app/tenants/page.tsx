@@ -5,6 +5,7 @@ import { useAuth } from '@/context/AuthContext';
 import { apiRequest, ApiError } from '@/lib/api';
 import type { Paginated, Tenant } from '@/types/api';
 import { FileText, Phone, Plus, Search, UserRound, X } from 'lucide-react';
+import Link from 'next/link';
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 
 type TenantForm = {
@@ -71,8 +72,8 @@ export default function TenantsPage() {
     setSuccess('');
     const payload = Object.fromEntries(Object.entries(form).filter(([, value]) => value !== ''));
     try {
-      await apiRequest<Tenant>('/tenants', { method: 'POST', body: JSON.stringify(payload) });
-      setSuccess('Tenant profile created successfully. Documents and agreement can be added in the next module.');
+      const tenant = await apiRequest<Tenant>('/tenants', { method: 'POST', body: JSON.stringify(payload) });
+      setSuccess(`Tenant ${tenant.tenant_code} created successfully. Open the profile to add agreement, CNIC and notes.`);
       setForm(emptyForm);
       setFormOpen(false);
       await loadTenants(1, search, status);
@@ -112,8 +113,8 @@ export default function TenantsPage() {
               <thead><tr><th>Tenant</th><th>Contact</th><th>Status</th><th>Agreements</th><th>Documents</th><th>Added</th></tr></thead>
               <tbody>
                 {records.data.map((tenant) => (
-                  <tr key={tenant.id}>
-                    <td><div className="table-person"><span>{tenant.full_name.slice(0, 1).toUpperCase()}</span><div><strong>{tenant.full_name}</strong><small>{tenant.tenant_code}{tenant.business_name ? ` · ${tenant.business_name}` : ''}</small></div></div></td>
+                  <tr key={tenant.id} className="clickable-row">
+                    <td><Link className="table-person" href={`/tenants/${tenant.id}`}><span>{tenant.full_name.slice(0, 1).toUpperCase()}</span><div><strong>{tenant.full_name}</strong><small>{tenant.tenant_code}{tenant.business_name ? ` · ${tenant.business_name}` : ''}</small></div></Link></td>
                     <td><div className="table-contact"><span><Phone size={14} />{tenant.phone}</span><small>{tenant.cnic || 'CNIC not added'}</small></div></td>
                     <td><span className={`status-badge ${tenant.status}`}>{tenant.status.replaceAll('_', ' ')}</span></td>
                     <td>{tenant.agreements_count ?? 0}</td>
@@ -127,17 +128,17 @@ export default function TenantsPage() {
         )}
       </article>
 
-      {records && records.last_page > 1 && <div className="pagination"><button disabled={!records.prev_page_url} onClick={() => void loadTenants(records.current_page - 1)}>Previous</button><span>Page {records.current_page} of {records.last_page}</span><button disabled={!records.next_page_url} onClick={() => void loadTenants(records.current_page + 1)}>Next</button></div>}
+      {records && records.last_page > 1 && <div className="pagination"><button disabled={!records.prev_page_url} onClick={() => void loadTenants(records.current_page - 1, search, status)}>Previous</button><span>Page {records.current_page} of {records.last_page}</span><button disabled={!records.next_page_url} onClick={() => void loadTenants(records.current_page + 1, search, status)}>Next</button></div>}
 
       {formOpen && (
         <div className="modal-backdrop" role="presentation">
           <section className="modal-card large" role="dialog" aria-modal="true" aria-label="Add tenant">
-            <div className="modal-head"><div><p>Digital tenant file</p><h2>Add tenant profile</h2></div><button onClick={() => setFormOpen(false)} aria-label="Close"><X size={20} /></button></div>
+            <div className="modal-head sticky-modal-head"><div><p>Digital tenant file</p><h2>Add tenant profile</h2></div><button onClick={() => setFormOpen(false)} aria-label="Close"><X size={20} /></button></div>
             <form onSubmit={createTenant} className="form-grid three-columns">
               <label><span>Full name *</span><input value={form.full_name} onChange={(event) => setForm({ ...form, full_name: event.target.value })} required /></label>
               <label><span>Father / Husband name</span><input value={form.father_or_husband_name} onChange={(event) => setForm({ ...form, father_or_husband_name: event.target.value })} /></label>
               <label><span>Status</span><select value={form.status} onChange={(event) => setForm({ ...form, status: event.target.value })}><option value="prospect">Prospect</option><option value="active">Active</option></select></label>
-              <label><span>CNIC</span><input value={form.cnic} onChange={(event) => setForm({ ...form, cnic: event.target.value })} placeholder="35202-1234567-1" /></label>
+              <label><span>CNIC</span><input value={form.cnic} onChange={(event) => setForm({ ...form, cnic: event.target.value })} placeholder="35202-1234567-1" pattern="[0-9]{5}-[0-9]{7}-[0-9]{1}" title="Use format 35202-1234567-1" /></label>
               <label><span>CNIC expiry</span><input type="date" value={form.cnic_expiry} onChange={(event) => setForm({ ...form, cnic_expiry: event.target.value })} /></label>
               <label><span>Phone *</span><input value={form.phone} onChange={(event) => setForm({ ...form, phone: event.target.value })} required /></label>
               <label><span>Alternate phone</span><input value={form.alternate_phone} onChange={(event) => setForm({ ...form, alternate_phone: event.target.value })} /></label>
@@ -148,7 +149,7 @@ export default function TenantsPage() {
               <label><span>Emergency phone</span><input value={form.emergency_contact_phone} onChange={(event) => setForm({ ...form, emergency_contact_phone: event.target.value })} /></label>
               <label className="full"><span>Current address</span><textarea value={form.current_address} onChange={(event) => setForm({ ...form, current_address: event.target.value })} /></label>
               <label className="full"><span>Permanent address</span><textarea value={form.permanent_address} onChange={(event) => setForm({ ...form, permanent_address: event.target.value })} /></label>
-              <div className="form-actions full"><button type="button" className="secondary-button" onClick={() => setFormOpen(false)}>Cancel</button><button className="primary-button" disabled={saving}>{saving ? 'Creating profile...' : 'Create tenant profile'}</button></div>
+              <div className="form-actions full sticky-modal-actions"><button type="button" className="secondary-button" onClick={() => setFormOpen(false)}>Cancel</button><button className="primary-button" disabled={saving}>{saving ? 'Creating profile...' : 'Create tenant profile'}</button></div>
             </form>
           </section>
         </div>

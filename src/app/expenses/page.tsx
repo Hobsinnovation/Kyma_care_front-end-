@@ -1,0 +1,1 @@
+'use client'; import { AppShell } from '@/components/AppShell'; import { ExpenseWorkspace } from '@/components/ExpenseWorkspace'; export default function Page(){return <AppShell eyebrow="Operational finance" title="Expenses"><ExpenseWorkspace/></AppShell>}

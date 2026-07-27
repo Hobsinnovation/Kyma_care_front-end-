@@ -4,7 +4,8 @@ import { AppShell } from '@/components/AppShell';
 import { useAuth } from '@/context/AuthContext';
 import { apiRequest, ApiError } from '@/lib/api';
 import type { Paginated, Property } from '@/types/api';
-import { Building2, MapPin, Plus, Search, X } from 'lucide-react';
+import { Building2, MapPin, Plus, Search, Store, X } from 'lucide-react';
+import Link from 'next/link';
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 
 type PropertyForm = {
@@ -58,7 +59,7 @@ export default function PropertiesPage() {
     setSuccess('');
     try {
       await apiRequest<Property>('/properties', { method: 'POST', body: JSON.stringify(form) });
-      setSuccess('Property created successfully.');
+      setSuccess('Property created successfully. Open it to add shops, houses or godowns.');
       setForm(emptyForm);
       setFormOpen(false);
       await loadProperties(1, search);
@@ -86,35 +87,40 @@ export default function PropertiesPage() {
       {loading ? (
         <div className="card-grid">{Array.from({ length: 6 }).map((_, index) => <div className="entity-card skeleton" key={index} />)}</div>
       ) : !records?.data.length ? (
-        <div className="empty-state"><Building2 size={34} /><strong>No properties found</strong><span>Add the first income-generating property to begin rent management.</span></div>
+        <div className="empty-state"><Building2 size={34} /><strong>No properties found</strong><span>Add the first income-generating property to begin unit and rent management.</span></div>
       ) : (
         <>
           <div className="card-grid">
             {records.data.map((property) => (
-              <article className="entity-card" key={property.id}>
-                <div className="entity-card-head"><div className="entity-icon"><Building2 size={20} /></div><span className={`status-badge ${property.is_active ? 'active' : 'inactive'}`}>{property.is_active ? 'Active' : 'Inactive'}</span></div>
-                <span className="entity-code">{property.code}</span>
-                <h3>{property.name}</h3>
+              <Link href={`/properties/${property.id}`} className="entity-card entity-card-link" key={property.id}>
+                <div className="entity-card-top"><span className="entity-icon"><Building2 size={20} /></span><span className={`status-badge ${property.is_active ? 'active' : 'archived'}`}>{property.is_active ? 'Active' : 'Inactive'}</span></div>
+                <small>{property.code}</small>
+                <h2>{property.name}</h2>
                 <p><MapPin size={15} />{property.address}</p>
-                <div className="entity-meta"><span><small>Type</small><strong>{property.property_type || 'Not specified'}</strong></span><span><small>Units</small><strong>{property.units_count ?? 0}</strong></span></div>
-              </article>
+                <div className="entity-meta property-meta-three">
+                  <span><small>Type</small><strong>{property.property_type || 'Not set'}</strong></span>
+                  <span><small>Units</small><strong>{property.units_count ?? 0}</strong></span>
+                  <span><small>Occupied</small><strong>{property.occupied_units_count ?? 0}</strong></span>
+                </div>
+                <div className="card-open-hint"><Store size={14} />Open property & units</div>
+              </Link>
             ))}
           </div>
-          <div className="pagination"><button disabled={!records.prev_page_url} onClick={() => void loadProperties(records.current_page - 1)}>Previous</button><span>Page {records.current_page} of {records.last_page}</span><button disabled={!records.next_page_url} onClick={() => void loadProperties(records.current_page + 1)}>Next</button></div>
+          {records.last_page > 1 && <div className="pagination"><button disabled={!records.prev_page_url} onClick={() => void loadProperties(records.current_page - 1, search)}>Previous</button><span>Page {records.current_page} of {records.last_page}</span><button disabled={!records.next_page_url} onClick={() => void loadProperties(records.current_page + 1, search)}>Next</button></div>}
         </>
       )}
 
       {formOpen && (
         <div className="modal-backdrop" role="presentation">
           <section className="modal-card" role="dialog" aria-modal="true" aria-label="Add property">
-            <div className="modal-head"><div><p>New record</p><h2>Add property</h2></div><button onClick={() => setFormOpen(false)} aria-label="Close"><X size={20} /></button></div>
+            <div className="modal-head sticky-modal-head"><div><p>New record</p><h2>Add property</h2></div><button onClick={() => setFormOpen(false)} aria-label="Close"><X size={20} /></button></div>
             <form onSubmit={createProperty} className="form-grid">
-              <label><span>Property code *</span><input value={form.code} onChange={(event) => setForm({ ...form, code: event.target.value.toUpperCase() })} placeholder="PROP-001" required /></label>
+              <label><span>Property code *</span><input value={form.code} onChange={(event) => setForm({ ...form, code: event.target.value })} placeholder="PROP-001" required /></label>
               <label><span>Property name *</span><input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} placeholder="Main Market Plaza" required /></label>
               <label><span>Property type</span><input value={form.property_type} onChange={(event) => setForm({ ...form, property_type: event.target.value })} placeholder="Commercial, Residential..." /></label>
               <label><span>Ownership reference</span><input value={form.ownership_reference} onChange={(event) => setForm({ ...form, ownership_reference: event.target.value })} placeholder="Registry or file number" /></label>
               <label className="full"><span>Complete address *</span><textarea value={form.address} onChange={(event) => setForm({ ...form, address: event.target.value })} placeholder="Property address" required /></label>
-              <div className="form-actions full"><button type="button" className="secondary-button" onClick={() => setFormOpen(false)}>Cancel</button><button className="primary-button" disabled={saving}>{saving ? 'Saving...' : 'Save property'}</button></div>
+              <div className="form-actions full sticky-modal-actions"><button type="button" className="secondary-button" onClick={() => setFormOpen(false)}>Cancel</button><button className="primary-button" disabled={saving}>{saving ? 'Saving...' : 'Save property'}</button></div>
             </form>
           </section>
         </div>

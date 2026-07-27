@@ -59,6 +59,8 @@ export default function DashboardPage() {
     { label: 'Campus Expenses', value: currency.format(summary?.campus_expenses ?? 0), icon: Building2 },
     { label: 'Active Tenants', value: String(summary?.active_tenants ?? 0), icon: UsersRound },
     { label: 'Pending Approvals', value: String(summary?.pending_approvals ?? 0), icon: FileCheck2 },
+    { label: 'Chairman Residence', value: currency.format(summary?.chairman_residence_expenses ?? 0), icon: Building2 },
+    { label: 'Fund Balance', value: currency.format(summary?.fund_balance ?? 0), icon: WalletCards },
   ];
 
   return (
@@ -101,6 +103,8 @@ export default function DashboardPage() {
           <div className="quick-stat"><span>Active tenants</span><strong>{summary?.active_tenants ?? 0}</strong></div>
           <div className="quick-stat"><span>Pending approvals</span><strong>{summary?.pending_approvals ?? 0}</strong></div>
           <div className="quick-stat"><span>Outstanding rent</span><strong>{currency.format(summary?.outstanding_rent ?? 0)}</strong></div>
+          <div className="quick-stat"><span>Due bills (7 days)</span><strong>{summary?.due_bills ?? 0}</strong></div>
+          <div className="quick-stat"><span>Open tenant follow-ups</span><strong>{summary?.open_followups ?? 0}</strong></div>
         </article>
       </div>
 
