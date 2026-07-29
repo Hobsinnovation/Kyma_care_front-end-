@@ -568,3 +568,8 @@ tbody tr:hover { background: #fbfdfc; }
 @media(max-width:1050px){.operations-grid,.settings-layout{grid-template-columns:1fr}.settings-submit{grid-column:auto}}
 @media(max-width:720px){.audit-list article{grid-template-columns:38px minmax(0,1fr)}.audit-list article>.status-badge,.audit-list article>time,.audit-list details{grid-column:2}.reminder-row{grid-template-columns:38px minmax(0,1fr) 18px}.reminder-row time{grid-column:2}.reminder-row>svg{grid-column:3;grid-row:1/3}.automation-list article{grid-template-columns:38px minmax(0,1fr)}.automation-list article>button{grid-column:2;justify-self:start}.settings-body{grid-template-columns:1fr}.settings-body label.full{grid-column:auto}.settings-submit{align-items:flex-start;flex-wrap:wrap}.settings-submit span{min-width:70%}}
 .utility-account-actions { display:grid; justify-items:end; gap:7px; }
+
+/* Phase 5.1 tenant profile fixes */
+.row-actions { width: 52px; text-align: right; }
+.tenant-form-error { margin: 14px 0 4px; }
+.modal-head small { display: block; margin-top: 4px; color: var(--muted); }

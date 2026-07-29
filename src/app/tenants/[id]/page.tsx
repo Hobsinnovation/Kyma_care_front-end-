@@ -1,6 +1,7 @@
 'use client';
 
 import { AppShell } from '@/components/AppShell';
+import { TenantFormModal } from '@/components/TenantFormModal';
 import { useAuth } from '@/context/AuthContext';
 import { apiRequest, ApiError, downloadDocument } from '@/lib/api';
 import type { Agreement, DocumentRecord, Paginated, Property, PropertyUnit, Tenant, TenantNote } from '@/types/api';
@@ -19,6 +20,7 @@ import {
   MessageSquarePlus,
   Phone,
   Plus,
+  Pencil,
   ShieldCheck,
   Store,
   UserRound,
@@ -85,6 +87,7 @@ export default function TenantDetailPage() {
   const [tab, setTab] = useState<Tab>('overview');
   const [loading, setLoading] = useState(true);
   const [agreementOpen, setAgreementOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
   const [agreementForm, setAgreementForm] = useState<AgreementForm>(emptyAgreement);
   const [documentOpen, setDocumentOpen] = useState(false);
   const [documentFile, setDocumentFile] = useState<File | null>(null);
@@ -249,7 +252,7 @@ export default function TenantDetailPage() {
     <AppShell
       eyebrow="Digital tenant file"
       title={tenant?.full_name || 'Tenant profile'}
-      actions={<div className="detail-actions"><Link href="/tenants" className="secondary-button"><ArrowLeft size={17} />Tenants</Link>{hasPermission('agreement.create') && !activeAgreement && <button className="primary-button" onClick={() => setAgreementOpen(true)}><Plus size={17} />New agreement</button>}</div>}
+      actions={<div className="detail-actions"><Link href="/tenants" className="secondary-button"><ArrowLeft size={17} />Tenants</Link>{hasPermission('tenant.update') && tenant && <button className="secondary-button" onClick={() => setEditOpen(true)}><Pencil size={17} />Edit tenant</button>}{hasPermission('agreement.create') && !activeAgreement && <button className="primary-button" onClick={() => setAgreementOpen(true)}><Plus size={17} />New agreement</button>}</div>}
     >
       {error && <div className="alert error">{error}</div>}
       {success && <div className="alert success">{success}</div>}
@@ -333,6 +336,18 @@ export default function TenantDetailPage() {
           )}
         </>
       )}
+
+
+      <TenantFormModal
+        open={editOpen}
+        tenant={tenant}
+        onClose={() => setEditOpen(false)}
+        onSaved={async (saved) => {
+          setTenant((current) => current ? { ...current, ...saved } : saved);
+          setSuccess('Tenant profile updated successfully.');
+          await loadTenant();
+        }}
+      />
 
       {agreementOpen && (
         <div className="modal-backdrop" role="presentation">
