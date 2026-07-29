@@ -218,6 +218,11 @@ export type UtilityAccount = {
   meter_number?: string | null;
   registered_name?: string | null;
   service_address?: string | null;
+  expense_category_id?: number | null;
+  default_amount?: string | number;
+  billing_day?: number;
+  due_day?: number;
+  auto_generate?: boolean;
   is_active: boolean;
   cost_center?: CostCenter;
 };
@@ -315,5 +320,15 @@ export type TaxDue = {
 };
 export type FundTransaction = { id:number; transaction_no:string; transaction_date:string; direction:'debit'|'credit'; source_type:string; amount:string|number; description?:string|null; payment_method:string; reference_no?:string|null; related_account?:FundAccount };
 export type MonthlyReport = { id:number; report_no:string; year:number; month:number; version:number; status:'draft'|'submitted'|'approved'|'locked'|'sent'; summary: Record<string, unknown>; pdf_path?:string|null; approved_at?:string|null; locked_at?:string|null; sent_at?:string|null; deliveries?: Array<{id:number;recipient_number:string;status:string;sent_at?:string|null}>; created_at:string };
-export type CampusSummary = { id:number; code:string; name:string; address?:string|null; responsible_person?:string|null; phone?:string|null; is_active:boolean; cost_center?:CostCenter; monthly_budget:number; monthly_expenses:number; pending_bills:number; utility_accounts_count:number };
+export type CampusSummary = { id:number; code:string; name:string; address?:string|null; responsible_person?:string|null; phone?:string|null; email?:string|null; notes?:string|null; is_active:boolean; cost_center?:CostCenter; monthly_budget:number; monthly_expenses:number; pending_bills:number; utility_accounts_count:number };
 export type FinancialSummary = { year:number; month:number; expected_rent:number; rent_collected:number; outstanding_rent:number; total_expenses:number; tax_paid:number; net_movement:number; cost_centers:Array<{id:number;name:string;type:string;budget:number;expense_total:number;transaction_count:number}>; expense_categories:Array<{name:string;amount:number}>; accounts:FundAccount[]; taxes:TaxDue[] };
+
+
+export type ManagedUser = User & { created_at?: string; updated_at?: string };
+export type ActivityLog = { id:number; action:string; subject_type?:string|null; subject_id?:number|null; old_values?:Record<string,unknown>|null; new_values?:Record<string,unknown>|null; ip_address?:string|null; user_agent?:string|null; user?:Pick<User,'id'|'name'|'email'>|null; created_at:string };
+export type ReminderItem = { id:string; type:string; severity:'urgent'|'warning'|'info'; title:string; description:string; due_at?:string|null; href:string };
+export type ReminderResponse = { counts:{total:number;urgent:number;warning:number;info:number}; items:ReminderItem[] };
+export type OperationsSummary = { auto_utility_accounts:number; agreements_due_increase:number; overdue_rent:number; overdue_tax:number; expired_agreements:number };
+export type MonthClosure = { id:number; year:number; month:number; status:'open'|'submitted'|'closed'; summary?:Record<string,number>|null; submitted_at?:string|null; closed_at?:string|null; reopened_at?:string|null; notes?:string|null; submitter?:Pick<User,'id'|'name'>|null; closer?:Pick<User,'id'|'name'>|null; reopener?:Pick<User,'id'|'name'>|null };
+export type MonthClosureDetail = { closure:MonthClosure; checks:{pending_expenses:number;unpaid_rent_invoices:number;has_locked_report:boolean;summary:{expected_rent:number;rent_collected:number;outstanding_rent:number;expense_total:number;tax_paid:number;net_movement:number}} };
+export type SystemSettings = { organization_name?:string|null; organization_address?:string|null; organization_phone?:string|null; chairman_whatsapp_number?:string|null; monthly_report_day?:string|number|null; currency_code?:string|null };

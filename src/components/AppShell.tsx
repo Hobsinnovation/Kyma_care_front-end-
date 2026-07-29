@@ -3,6 +3,7 @@
 import { useAuth } from '@/context/AuthContext';
 import {
   BadgeDollarSign,
+  BellRing,
   Banknote,
   Building2,
   ClipboardCheck,
@@ -16,7 +17,9 @@ import {
   ReceiptText,
   ScrollText,
   Settings,
+  SlidersHorizontal,
   ShieldCheck,
+  UserCog,
   UsersRound,
   WalletCards,
   X,
@@ -48,8 +51,11 @@ const menuItems: MenuItem[] = [
   { label: 'Approvals', href: '/approvals', icon: ClipboardCheck },
   { label: 'Reports', href: '/reports', icon: FileBarChart, permission: 'report.view' },
   { label: 'WhatsApp Reports', href: '/reports', icon: WalletCards, permission: 'report.view' },
-  { label: 'Audit Logs', icon: ShieldCheck },
-  { label: 'Settings', icon: Settings, permission: 'settings.manage' },
+  { label: 'Reminders', href: '/reminders', icon: BellRing, permission: 'reminder.view' },
+  { label: 'Operations', href: '/operations', icon: SlidersHorizontal, permission: 'period.manage' },
+  { label: 'Users & Roles', href: '/users', icon: UserCog, permission: 'user.manage' },
+  { label: 'Audit Logs', href: '/audit-logs', icon: ShieldCheck, permission: 'audit.view' },
+  { label: 'Settings', href: '/settings', icon: Settings, permission: 'settings.manage' },
 ];
 
 export function AppShell({ children, title, eyebrow, actions }: {
